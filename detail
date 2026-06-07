@@ -1,0 +1,402 @@
+You are a senior Python backend engineer.
+
+Build a complete interview-ready Real-Time Order Management System using FastAPI and PostgreSQL.
+
+## Goal
+
+Create a system where all connected clients automatically receive updates whenever an order is created, updated, deleted, or its status changes.
+
+The system must use WebSockets for real-time updates and must NOT rely on polling.
+
+The frontend can be simple and functional. Focus on architecture, code quality, and real-time synchronization.
+
+---
+
+# Tech Stack
+
+Backend:
+
+* Python 3.12+
+* FastAPI
+* SQLAlchemy
+* PostgreSQL
+* Alembic
+* WebSockets
+
+Frontend:
+
+* Jinja2 Templates
+* Vanilla JavaScript
+* HTML
+* CSS
+
+Database:
+
+* PostgreSQL
+
+---
+
+# Project Structure
+
+```text
+order-management-system/
+
+├── app/
+│   ├── main.py
+│   ├── database.py
+│   ├── websocket_manager.py
+│   ├── listeners.py
+│   │
+│   ├── models/
+│   │   └── order.py
+│   │
+│   ├── schemas/
+│   │   └── order.py
+│   │
+│   ├── services/
+│   │   └── order_service.py
+│   │
+│   ├── routers/
+│   │   ├── orders.py
+│   │   └── pages.py
+│   │
+│   └── templates/
+│       └── index.html
+│
+├── static/
+│   ├── style.css
+│   └── app.js
+│
+├── requirements.txt
+├── .env.example
+├── README.md
+└── docker-compose.yml
+```
+
+---
+
+# Orders Table
+
+Create a PostgreSQL table:
+
+```sql
+CREATE TABLE orders (
+    id SERIAL PRIMARY KEY,
+    customer_name VARCHAR(255) NOT NULL,
+    product_name VARCHAR(255) NOT NULL,
+    status VARCHAR(50) NOT NULL,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+Allowed statuses:
+
+* pending
+* shipped
+* delivered
+
+---
+
+# Backend Features
+
+Implement complete CRUD operations.
+
+## Create Order
+
+POST /api/orders
+
+Request:
+
+```json
+{
+  "customer_name": "John Doe",
+  "product_name": "iPhone 15",
+  "status": "pending"
+}
+```
+
+---
+
+## Get Orders
+
+GET /api/orders
+
+---
+
+## Get Single Order
+
+GET /api/orders/{id}
+
+---
+
+## Update Order
+
+PUT /api/orders/{id}
+
+---
+
+## Delete Order
+
+DELETE /api/orders/{id}
+
+---
+
+## Update Status
+
+PATCH /api/orders/{id}/status
+
+Request:
+
+```json
+{
+  "status": "shipped"
+}
+```
+
+---
+
+# Real-Time Requirement
+
+Create a WebSocket endpoint:
+
+```text
+/ws/orders
+```
+
+Support multiple simultaneous connections.
+
+Whenever an order is:
+
+* created
+* updated
+* deleted
+* status changed
+
+broadcast an event to all connected clients.
+
+Example payload:
+
+```json
+{
+  "event": "order_updated",
+  "data": {
+    "id": 1,
+    "customer_name": "John Doe",
+    "product_name": "iPhone 15",
+    "status": "shipped"
+  }
+}
+```
+
+---
+
+# Important Architecture Requirement
+
+Do NOT broadcast directly from CRUD endpoints.
+
+Instead implement:
+
+```text
+PostgreSQL Trigger
+        ↓
+NOTIFY
+        ↓
+FastAPI Background Listener
+        ↓
+WebSocket Manager
+        ↓
+Connected Clients
+```
+
+Use PostgreSQL LISTEN / NOTIFY.
+
+Create database triggers that fire on:
+
+* INSERT
+* UPDATE
+* DELETE
+
+The trigger should send a JSON payload through PostgreSQL NOTIFY.
+
+FastAPI should listen for these events and broadcast them to all connected WebSocket clients.
+
+This is required because the assignment states:
+
+"Any insert/update/delete on this table should trigger an update to clients."
+
+This approach ensures updates are pushed even if data changes outside the API.
+
+---
+
+# Frontend Requirements
+
+Build a simple dashboard.
+
+Single page application rendered through Jinja2.
+
+Layout:
+
+## Header
+
+```text
+Real-Time Order Management System
+WebSocket Status: Connected
+```
+
+---
+
+## Create Order Form
+
+Fields:
+
+* Customer Name
+* Product Name
+* Status
+
+Button:
+
+```text
+Add Order
+```
+
+---
+
+## Orders Table
+
+Columns:
+
+* ID
+* Customer
+* Product
+* Status
+* Updated At
+* Actions
+
+---
+
+## Actions
+
+### Edit
+
+Allow updating:
+
+* customer_name
+* product_name
+* status
+
+Use a simple modal or inline editing.
+
+---
+
+### Delete
+
+Delete the order.
+
+Show confirmation before deleting.
+
+---
+
+### Change Status
+
+Dropdown:
+
+```text
+Pending
+Shipped
+Delivered
+```
+
+Changing status should immediately update the database.
+
+---
+
+# Real-Time UI Behaviour
+
+Open the application in multiple browser tabs.
+
+When any user:
+
+* Creates an order
+* Updates an order
+* Deletes an order
+* Changes status
+
+All connected tabs should update automatically without refreshing.
+
+Implement automatic table refresh via WebSocket messages.
+
+Display small notifications:
+
+* Order created
+* Order updated
+* Order deleted
+* Status changed
+
+---
+
+# UI Design
+
+Keep it simple and professional.
+
+Requirements:
+
+* Responsive layout
+* Clean table
+* Modern card for form
+* Basic styling
+* No frontend frameworks
+* No React
+* No Vue
+* No Bootstrap
+
+Use plain HTML, CSS, and JavaScript.
+
+---
+
+# Docker Support
+
+Provide:
+
+docker-compose.yml
+
+Services:
+
+* PostgreSQL
+* FastAPI
+
+Application should start with:
+
+```bash
+docker compose up --build
+```
+
+---
+
+# README
+
+Create detailed documentation containing:
+
+* Project overview
+* Architecture explanation
+* Why WebSockets were chosen
+* Why PostgreSQL LISTEN/NOTIFY was chosen
+* Setup instructions
+* API documentation
+* WebSocket documentation
+* Future scaling considerations
+
+---
+
+# Code Quality Requirements
+
+* Type hints everywhere
+* Pydantic schemas
+* Modular architecture
+* Service layer pattern
+* Proper error handling
+* Logging
+* Environment variables
+* Clean comments where necessary
+
+Build the complete project with production-quality code, not a tutorial-style example.
+

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title }} | OrderSync</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container header__inner">
+      <h1 class="header__title">Activity Log</h1>
+      <nav class="header__nav">
+        <a href="/" class="nav-link">Dashboard</a>
+        <a href="/notifications" class="nav-link nav-link--active">Activity Log</a>
+        <span class="header__status" id="ws-status">WebSocket: <span class="status-badge status-badge--disconnected">Disconnected</span></span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2 class="card__title">Order Change History</h2>
+      <div class="table-wrapper">
+        <table class="table" id="notifications-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Event</th>
+              <th>Order</th>
+              <th>Message</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="notifications-tbody">
+            <!-- Populated by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+      <p class="table__empty" id="empty-msg">No activity yet.</p>
+    </section>
+  </main>
+
+  <script src="/static/notifications.js"></script>
+</body>
+</html>
